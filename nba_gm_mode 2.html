@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA All-Time GM Mode</title>
+<style>
+body { font-family: Arial; background:#111; color:#fff; text-align:center; }
+h1 { color:#f39c12; }
+.container { margin: 10px; }
+button {
+  padding:10px; margin:5px; border:none;
+  background:#f39c12; color:#000; font-weight:bold;
+  border-radius:5px;
+}
+.team-box {
+  border:1px solid #444; padding:10px; margin:10px;
+  border-radius:10px; background:#1c1c1c;
+}
+.player { margin:5px; }
+</style>
+</head>
+
+<body>
+
+<h1>🏀 NBA GM MODE</h1>
+
+<div id="draftPhase">
+<h2>Draft Your Team</h2>
+<div id="players"></div>
+</div>
+
+<div class="container">
+<div class="team-box">
+<h3>Your Team</h3>
+<ul id="userTeam"></ul>
+<p>Chemistry: <span id="chem">0</span></p>
+</div>
+
+<div class="team-box">
+<h3>CPU Team</h3>
+<ul id="cpuTeam"></ul>
+</div>
+</div>
+
+<div id="season" style="display:none;">
+<h2>Season Mode</h2>
+<p id="record"></p>
+<button onclick="playGame()">Play Game</button>
+</div>
+
+<script>
+let players = [
+{name:"LeBron James",pos:"SF",rating:98},
+{name:"Michael Jordan",pos:"SG",rating:99},
+{name:"Kobe Bryant",pos:"SG",rating:97},
+{name:"Shaquille O'Neal",pos:"C",rating:98},
+{name:"Magic Johnson",pos:"PG",rating:97},
+{name:"Stephen Curry",pos:"PG",rating:96},
+{name:"Kevin Durant",pos:"SF",rating:96},
+{name:"Tim Duncan",pos:"PF",rating:97},
+{name:"Hakeem Olajuwon",pos:"C",rating:97},
+{name:"Giannis",pos:"PF",rating:96}
+];
+
+let user=[], cpu=[];
+let wins=0, losses=0;
+
+function renderPlayers(){
+ let div=document.getElementById("players");
+ div.innerHTML="";
+ players.forEach((p,i)=>{
+  let btn=document.createElement("button");
+  btn.innerText=p.name+" ("+p.pos+")";
+  btn.onclick=()=>pick(i);
+  div.appendChild(btn);
+ });
+}
+
+function pick(i){
+ if(user.length>=5){ alert("Draft done"); return; }
+
+ user.push(players[i]);
+ players.splice(i,1);
+
+ cpuPick();
+
+ update();
+
+ if(user.length===5){
+   document.getElementById("draftPhase").style.display="none";
+   document.getElementById("season").style.display="block";
+ }
+}
+
+function cpuPick(){
+ let i=Math.floor(Math.random()*players.length);
+ cpu.push(players[i]);
+ players.splice(i,1);
+}
+
+function update(){
+ document.getElementById("userTeam").innerHTML=
+ user.map(p=>"<li>"+p.name+" - "+p.pos+"</li>").join("");
+
+ document.getElementById("cpuTeam").innerHTML=
+ cpu.map(p=>"<li>"+p.name+"</li>").join("");
+
+ calcChem();
+}
+
+function calcChem(){
+ let positions = user.map(p=>p.pos);
+ let unique = new Set(positions);
+ let chem = (unique.size/5)*100;
+ document.getElementById("chem").innerText=Math.round(chem)+"%";
+}
+
+function teamRating(team){
+ return team.reduce((sum,p)=>sum+p.rating,0);
+}
+
+function playGame(){
+ let userScore = teamRating(user)+Math.random()*50;
+ let cpuScore = teamRating(cpu)+Math.random()*50;
+
+ if(userScore>cpuScore){ wins++; alert("You won!"); }
+ else { losses++; alert("You lost!"); }
+
+ document.getElementById("record").innerText=
+ "Record: "+wins+" - "+losses;
+}
+
+renderPlayers();
+</script>
+
+</body>
+</html>
